@@ -13,8 +13,7 @@ const SHIP_RADIUS = 15
 const SHIP_FIRE_COOLDOWN float32 = 0.5 // in seconds
 
 type Ship struct {
-	pos      rl.Vector2
-	vel      rl.Vector2
+	Object
 	angle    float32 // angle of 0 means facing the top
 	isMoving bool
 	cooldown float32
@@ -22,7 +21,10 @@ type Ship struct {
 
 func NewShip(pos rl.Vector2) *Ship {
 	return &Ship{
-		pos: pos,
+		Object: Object{
+			pos:    pos,
+			radius: SHIP_RADIUS,
+		},
 	}
 }
 

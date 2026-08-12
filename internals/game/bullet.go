@@ -6,15 +6,17 @@ const BULLET_RADIUS = 2
 const BULLET_SPEED = 300
 
 type Bullet struct {
-	pos rl.Vector2
-	vel rl.Vector2
+	Object
 }
 
 // direction - ship's getDirection method
 func NewBullet(pos rl.Vector2, direction rl.Vector2) *Bullet {
 	return &Bullet{
-		pos: pos,
-		vel: direction.Scale(BULLET_SPEED),
+		Object: Object{
+			pos:    pos,
+			vel:    direction.Scale(BULLET_SPEED),
+			radius: BULLET_RADIUS,
+		},
 	}
 }
 

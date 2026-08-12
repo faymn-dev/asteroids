@@ -26,6 +26,10 @@ func IsOutOfBounds(pos rl.Vector2, radius float32) bool {
 	return pos.X > SCREEN_WIDTH+radius || pos.X < -radius || pos.Y > SCREEN_HEIGHT+radius || pos.Y < -radius
 }
 
+func CollidesWith(objectA Object, objectB Object) bool {
+	return objectA.pos.Distance(objectB.pos) <= objectA.radius+objectB.radius
+}
+
 const MAX_RANGE = 1_000_000
 
 func GetRandomFloat() float32 {

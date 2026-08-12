@@ -8,10 +8,8 @@ import (
 const ASTEROID_NUM_DISTANCES = 10
 
 type Asteroid struct {
-	radius    float32
+	Object
 	distances []float32
-	pos       rl.Vector2
-	vel       rl.Vector2
 }
 
 func NewAsteroid(minRadius float32, maxRadius float32) *Asteroid {
@@ -25,10 +23,12 @@ func NewAsteroid(minRadius float32, maxRadius float32) *Asteroid {
 	}
 
 	return &Asteroid{
-		radius:    avgRadius / ASTEROID_NUM_DISTANCES,
 		distances: distances,
-		pos:       rl.NewVector2(float32(rl.GetRandomValue(0, SCREEN_WIDTH)), float32(rl.GetRandomValue(0, SCREEN_HEIGHT))),
-		vel:       rl.NewVector2(GetRandomFloat()-0.5, GetRandomFloat()-0.5).Scale(100),
+		Object: Object{
+			radius: avgRadius / ASTEROID_NUM_DISTANCES,
+			pos:    rl.NewVector2(float32(rl.GetRandomValue(0, SCREEN_WIDTH)), float32(rl.GetRandomValue(0, SCREEN_HEIGHT))),
+			vel:    rl.NewVector2(GetRandomFloat()-0.5, GetRandomFloat()-0.5).Scale(100),
+		},
 	}
 }
 
