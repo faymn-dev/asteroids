@@ -15,12 +15,11 @@ type State struct {
 }
 
 func NewState() *State {
-	center := rl.NewVector2(SCREEN_WIDTH/2.0, SCREEN_HEIGHT/2.0)
 	state := &State{}
 	for range 10 {
 		state.Asteroids = append(state.Asteroids, NewAsteroid(20, 40))
 	}
-	state.Ship = NewShip(center)
+	state.Ship = NewShip(GetScreenCenter())
 	return state
 }
 
@@ -31,6 +30,11 @@ func (s *State) spawnParticles(pos rl.Vector2, numParticles int) {
 }
 
 func (s *State) Update() {
+	if s.GameOver {
+		rl.DrawText("Game Over\nPress Enter to Restart", 160, SCREEN_HEIGHT/2-20, 20, rl.LightGray)
+		return
+	}
+
 	for _, asteroid := range s.Asteroids {
 		asteroid.Update()
 	}
@@ -88,6 +92,12 @@ func (s *State) Update() {
 	for i, particle := range slices.Backward(s.Particles) {
 		if particle.queueFree {
 			s.Particles = slices.Delete(s.Particles, i, i+1)
+		}
+	}
+
+	for _, asteroid := range s.Asteroids {
+		if CollidesWith(asteroid.Object, s.Ship.Object) {
+			s.GameOver = true
 		}
 	}
 

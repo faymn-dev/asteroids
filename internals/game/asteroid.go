@@ -1,8 +1,9 @@
 package game
 
 import (
-	rl "github.com/gen2brain/raylib-go/raylib"
 	"math"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
 const ASTEROID_NUM_DISTANCES = 10
@@ -22,11 +23,16 @@ func NewAsteroid(minRadius float32, maxRadius float32) *Asteroid {
 		avgRadius += radius
 	}
 
+	bufferFromCenter := float32(100)
+	screenSize := float32(min(SCREEN_WIDTH, SCREEN_HEIGHT))
+	randomR := GetRandomFloat()*(screenSize-bufferFromCenter) + bufferFromCenter
+	randomTheta := GetRandomFloat() * 360
+
 	return &Asteroid{
 		distances: distances,
 		Object: Object{
 			radius: avgRadius / ASTEROID_NUM_DISTANCES,
-			pos:    rl.NewVector2(float32(rl.GetRandomValue(0, SCREEN_WIDTH)), float32(rl.GetRandomValue(0, SCREEN_HEIGHT))),
+			pos:    GetScreenCenter().Add(PolarToVector(randomR, randomTheta)),
 			vel:    rl.NewVector2(GetRandomFloat()-0.5, GetRandomFloat()-0.5).Scale(100),
 		},
 	}

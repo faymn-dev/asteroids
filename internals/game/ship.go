@@ -1,8 +1,6 @@
 package game
 
 import (
-	"math"
-
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
@@ -29,10 +27,7 @@ func NewShip(pos rl.Vector2) *Ship {
 }
 
 func (s *Ship) getDirection() rl.Vector2 {
-	angle := float64(s.angle) - 90.0
-	x := float32(math.Cos(rl.Deg2rad * (angle)))
-	y := float32(math.Sin(rl.Deg2rad * (angle)))
-	return rl.NewVector2(x, y)
+	return PolarToVector(1, s.angle-90.0)
 }
 
 func (s *Ship) handleMovement() {

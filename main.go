@@ -20,7 +20,6 @@ func main() {
 		state.Update()
 		state.Draw()
 
-		// rl.DrawText("Congrats! You created your first window!", 190, 200, 20, rl.LightGray)
 		rl.EndDrawing()
 	}
 }

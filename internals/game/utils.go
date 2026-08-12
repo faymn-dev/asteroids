@@ -1,6 +1,8 @@
 package game
 
 import (
+	"math"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
@@ -30,8 +32,19 @@ func CollidesWith(objectA Object, objectB Object) bool {
 	return objectA.pos.Distance(objectB.pos) <= objectA.radius+objectB.radius
 }
 
-const MAX_RANGE = 1_000_000
+func GetScreenCenter() rl.Vector2 {
+	return rl.NewVector2(SCREEN_WIDTH/2.0, SCREEN_HEIGHT/2.0)
+}
+
+// angle in degrees
+func PolarToVector(r float32, angle float32) rl.Vector2 {
+	x := r * float32(math.Cos(rl.Deg2rad*float64(angle)))
+	y := r * float32(math.Sin(rl.Deg2rad*float64(angle)))
+	return rl.NewVector2(x, y)
+}
+
+const MAX_RANGE = 100_000
 
 func GetRandomFloat() float32 {
-	return float32(rl.GetRandomValue(0, MAX_RANGE)) / MAX_RANGE
+	return float32(rl.GetRandomValue(0, MAX_RANGE)) / float32(MAX_RANGE)
 }
