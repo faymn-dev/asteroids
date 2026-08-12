@@ -8,7 +8,7 @@ const SHIP_SPEED float32 = 400
 const SHIP_MAX_SPEED float32 = 1500
 const SHIP_ANGULAR_SPEED float32 = 200
 const SHIP_RADIUS = 15
-const SHIP_FIRE_COOLDOWN float32 = 0.5 // in seconds
+const SHIP_FIRE_COOLDOWN float32 = 0.4 // in seconds
 
 type Ship struct {
 	Object

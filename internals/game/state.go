@@ -6,21 +6,33 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
+const NUM_STARTING_ASTEROIDS = 6
+
 type State struct {
 	Asteroids []*Asteroid
 	Bullets   []*Bullet
 	Particles []*Particle
 	Ship      *Ship
 	GameOver  bool
+	GameWin   bool
 }
 
 func NewState() *State {
 	state := &State{}
-	for range 10 {
-		state.Asteroids = append(state.Asteroids, NewAsteroid(20, 40))
-	}
-	state.Ship = NewShip(GetScreenCenter())
+	state.reset()
 	return state
+}
+
+func (s *State) reset() {
+	s.Asteroids = make([]*Asteroid, NUM_STARTING_ASTEROIDS)
+	for i := range NUM_STARTING_ASTEROIDS {
+		s.Asteroids[i] = NewAsteroid(30, 60)
+	}
+	s.Bullets = []*Bullet{}
+	s.Particles = []*Particle{}
+	s.Ship = NewShip(GetScreenCenter())
+	s.GameOver = false
+	s.GameWin = false
 }
 
 func (s *State) spawnParticles(pos rl.Vector2, numParticles int) {
@@ -30,11 +42,6 @@ func (s *State) spawnParticles(pos rl.Vector2, numParticles int) {
 }
 
 func (s *State) Update() {
-	if s.GameOver {
-		rl.DrawText("Game Over\nPress Enter to Restart", 160, SCREEN_HEIGHT/2-20, 20, rl.LightGray)
-		return
-	}
-
 	for _, asteroid := range s.Asteroids {
 		asteroid.Update()
 	}
@@ -60,8 +67,8 @@ func (s *State) Update() {
 				s.spawnParticles(contactPoint, 6)
 
 				// explode asteroid into 2 if it's big enough
-				maxRadius := asteroid.radius * 0.8
-				minRadius := maxRadius - 10
+				maxRadius := asteroid.radius * 0.9
+				minRadius := maxRadius * 0.5
 				if maxRadius < 15 {
 					break
 				}
@@ -95,8 +102,18 @@ func (s *State) Update() {
 		}
 	}
 
+	s.GameWin = len(s.Asteroids) == 0
+
+	if s.GameOver {
+		if rl.IsKeyDown(rl.KeyEnter) {
+			s.reset()
+		}
+		return
+	}
+
 	for _, asteroid := range s.Asteroids {
-		if CollidesWith(asteroid.Object, s.Ship.Object) {
+		if CollidesWith(asteroid.Object, s.Ship.Object) && !s.GameOver {
+			s.spawnParticles(s.Ship.pos, 20)
 			s.GameOver = true
 		}
 	}
@@ -114,5 +131,15 @@ func (s *State) Draw() {
 	for _, particle := range s.Particles {
 		particle.Draw()
 	}
+
+	if s.GameOver {
+		rl.DrawText("Game Over\nPress Enter to Restart", 160, SCREEN_HEIGHT/2-20, 20, rl.LightGray)
+		return
+	}
+
+	if s.GameWin {
+		rl.DrawText("You Win!\nPress Enter to Restart", 160, SCREEN_HEIGHT/2-20, 20, rl.LightGray)
+	}
+
 	s.Ship.Draw()
 }
