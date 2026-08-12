@@ -7,6 +7,8 @@ import (
 )
 
 const NUM_STARTING_ASTEROIDS = 6
+const MAX_ASTEROID_RADIUS = 60
+const MIN_ASTEROID_RADIUS = 35
 
 type State struct {
 	Asteroids []*Asteroid
@@ -26,7 +28,7 @@ func NewState() *State {
 func (s *State) reset() {
 	s.Asteroids = make([]*Asteroid, NUM_STARTING_ASTEROIDS)
 	for i := range NUM_STARTING_ASTEROIDS {
-		s.Asteroids[i] = NewAsteroid(30, 60)
+		s.Asteroids[i] = NewAsteroid(MIN_ASTEROID_RADIUS, MAX_ASTEROID_RADIUS)
 	}
 	s.Bullets = []*Bullet{}
 	s.Particles = []*Particle{}
@@ -67,8 +69,9 @@ func (s *State) Update() {
 				s.spawnParticles(contactPoint, 6)
 
 				// explode asteroid into 2 if it's big enough
+				ratio := MIN_ASTEROID_RADIUS / float32(MAX_ASTEROID_RADIUS)
 				maxRadius := asteroid.radius * 0.9
-				minRadius := maxRadius * 0.5
+				minRadius := maxRadius * ratio
 				if maxRadius < 15 {
 					break
 				}
