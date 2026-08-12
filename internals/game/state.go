@@ -9,6 +9,7 @@ import (
 type State struct {
 	Asteroids []*Asteroid
 	Bullets   []*Bullet
+	Particles []*Particle
 	Ship      *Ship
 	GameOver  bool
 }
@@ -23,12 +24,21 @@ func NewState() *State {
 	return state
 }
 
+func (s *State) spawnParticles(pos rl.Vector2, numParticles int) {
+	for range numParticles {
+		s.Particles = append(s.Particles, NewParticle(pos))
+	}
+}
+
 func (s *State) Update() {
 	for _, asteroid := range s.Asteroids {
 		asteroid.Update()
 	}
 	for _, bullet := range s.Bullets {
 		bullet.Update()
+	}
+	for _, particle := range s.Particles {
+		particle.Update()
 	}
 
 	for _, bullet := range s.Bullets {
@@ -39,7 +49,26 @@ func (s *State) Update() {
 
 		for _, asteroid := range s.Asteroids {
 			if CollidesWith(asteroid.Object, bullet.Object) {
+				asteroid.queueFree = true
 				bullet.queueFree = true
+
+				contactPoint := asteroid.pos.Add(bullet.pos.Subtract(asteroid.pos).Normalize().Scale(asteroid.radius))
+				s.spawnParticles(contactPoint, 6)
+
+				// explode asteroid into 2 if it's big enough
+				maxRadius := asteroid.radius * 0.8
+				minRadius := maxRadius - 10
+				if maxRadius < 15 {
+					break
+				}
+
+				asteroidA := NewAsteroid(minRadius, maxRadius)
+				asteroidA.pos = asteroid.pos
+				s.Asteroids = append(s.Asteroids, asteroidA)
+
+				asteroidB := NewAsteroid(minRadius, maxRadius)
+				asteroidB.pos = asteroid.pos
+				s.Asteroids = append(s.Asteroids, asteroidB)
 				break
 			}
 		}
@@ -51,10 +80,14 @@ func (s *State) Update() {
 			s.Asteroids = slices.Delete(s.Asteroids, i, i+1)
 		}
 	}
-
 	for i, bullet := range slices.Backward(s.Bullets) {
 		if bullet.queueFree {
 			s.Bullets = slices.Delete(s.Bullets, i, i+1)
+		}
+	}
+	for i, particle := range slices.Backward(s.Particles) {
+		if particle.queueFree {
+			s.Particles = slices.Delete(s.Particles, i, i+1)
 		}
 	}
 
@@ -67,6 +100,9 @@ func (s *State) Draw() {
 	}
 	for _, bullet := range s.Bullets {
 		bullet.Draw()
+	}
+	for _, particle := range s.Particles {
+		particle.Draw()
 	}
 	s.Ship.Draw()
 }
